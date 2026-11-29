@@ -923,23 +923,25 @@ var presence_default = async (req) => {
     await store.setJSON("meta", meta);
   }
   let cache = await store.get("avg", { type: "json" }).catch(() => null);
-  if (!cache || Date.now() - cache.at > AVG_TTL) {
+  if (!cache || typeof cache.day !== "number" || Date.now() - cache.at > AVG_TTL) {
     const keys = await keysWithPrefix(store, "m/");
     const from = Math.max(nowMin - WINDOW, meta.start);
     const minutes = nowMin - from;
     let count = 0;
     const old = [];
+    const players = new Set();
     for (const k of keys) {
       const m = +k.split("/")[1];
+      if (m >= nowMin - WINDOW) players.add(k.split("/")[2]);
       if (m >= from && m < nowMin) count++;
       else if (m < nowMin - WINDOW - 2) old.push(k);
     }
     const avg = minutes > 0 ? count / minutes : live;
-    cache = { avg, at: Date.now() };
+    cache = { avg, day: players.size, at: Date.now() };
     await store.setJSON("avg", cache);
     await Promise.all(old.slice(0, 300).map((k) => store.delete(k)));
   }
-  return json({ now: live, avg: Math.round(cache.avg * 10) / 10 });
+  return json({ now: live, day: Math.max(cache.day, live), avg: Math.round(cache.avg * 10) / 10 });
 };
 var config = { path: "/api/presence" };
 export {

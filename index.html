@@ -96,7 +96,7 @@ footer{color:var(--dim);font-size:14px;padding:40px 0 30px;text-align:center}
 <body>
 <div class="wrap">
   <header>
-    <div class="live" id="live" hidden aria-live="polite"><span class="dot" aria-hidden="true"></span><span><b id="liveNow">0</b> playing now</span><span class="sep" aria-hidden="true"></span><span><b id="liveAvg">0</b> on average (last 24h)</span></div>
+    <div class="live" id="live" hidden aria-live="polite"><span class="dot" aria-hidden="true"></span><span><b id="liveNow">0</b> playing now</span><span class="sep" aria-hidden="true"></span><span><b id="liveDay">0</b> played in the last 24h</span></div>
     <h1>The Arcade</h1>
     <p class="tag">24 free games that run right in your browser. Pick one and play. Your progress saves on this device. Press Esc in any game to pause or leave.</p>
     <p class="soon">More games coming soon!</p>
@@ -178,7 +178,7 @@ render();
 <script>
 (function(){
   var el=document.getElementById('live');
-  function show(d){ if(!d||typeof d.now!=='number')return; document.getElementById('liveNow').textContent=d.now; document.getElementById('liveAvg').textContent=(+d.avg).toFixed(1); el.hidden=false; }
+  function show(d){ if(!d||typeof d.now!=='number')return; document.getElementById('liveNow').textContent=d.now; document.getElementById('liveDay').textContent=(typeof d.day==='number'?d.day:'–'); el.hidden=false; }
   window.addEventListener('arcade-presence',function(e){show(e.detail)});
   show(window.__arcadePresence);
 })();
