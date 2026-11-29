@@ -894,6 +894,7 @@ var getStore = (input, options) => {
 // src/presence.mjs
 var WINDOW = 1440;
 var AVG_TTL = 5 * 60 * 1e3;
+var VISIT_GAP = 30;
 var PID = /^[a-z0-9]{8,32}$/;
 var json = (o, s = 200) => new Response(JSON.stringify(o), {
   status: s,
@@ -923,25 +924,36 @@ var presence_default = async (req) => {
     await store.setJSON("meta", meta);
   }
   let cache = await store.get("avg", { type: "json" }).catch(() => null);
-  if (!cache || typeof cache.day !== "number" || Date.now() - cache.at > AVG_TTL) {
+  if (!cache || typeof cache.visits !== "number" || Date.now() - cache.at > AVG_TTL) {
     const keys = await keysWithPrefix(store, "m/");
     const from = Math.max(nowMin - WINDOW, meta.start);
     const minutes = nowMin - from;
     let count = 0;
     const old = [];
     const players = new Set();
+    const seen = new Map();
     for (const k of keys) {
       const m = +k.split("/")[1];
-      if (m >= nowMin - WINDOW) players.add(k.split("/")[2]);
+      if (m >= nowMin - WINDOW) {
+        const p = k.split("/")[2];
+        players.add(p);
+        if (!seen.has(p)) seen.set(p, []);
+        seen.get(p).push(m);
+      }
       if (m >= from && m < nowMin) count++;
       else if (m < nowMin - WINDOW - 2) old.push(k);
     }
     const avg = minutes > 0 ? count / minutes : live;
-    cache = { avg, day: players.size, at: Date.now() };
+    let visits = 0;
+    for (const ms of seen.values()) {
+      ms.sort((x, y) => x - y);
+      for (let i = 0; i < ms.length; i++) if (i === 0 || ms[i] - ms[i - 1] > VISIT_GAP) visits++;
+    }
+    cache = { avg, day: players.size, visits, at: Date.now() };
     await store.setJSON("avg", cache);
     await Promise.all(old.slice(0, 300).map((k) => store.delete(k)));
   }
-  return json({ now: live, day: Math.max(cache.day, live), avg: Math.round(cache.avg * 10) / 10 });
+  return json({ now: live, day: Math.max(cache.day, live), visits: Math.max(cache.visits, cache.day, live), avg: Math.round(cache.avg * 10) / 10 });
 };
 var config = { path: "/api/presence" };
 export {
