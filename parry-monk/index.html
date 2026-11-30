@@ -214,6 +214,59 @@
   beat();
 })();
 </script>
+<script id="arcade-stats">(function(){
+  if (window.__arcadeStats) return; window.__arcadeStats = true;
+  var ls = window.localStorage, ss = window.sessionStorage;
+  function get(s,k){ try { return s.getItem(k); } catch(e){ return null; } }
+  function put(s,k,v){ try { s.setItem(k,v); } catch(e){} }
+  if (/[?&]nostats=1/.test(location.search)) put(ls,'arcade_nostats','1');
+  if (get(ls,'arcade_nostats') || navigator.webdriver) return;
+  function rid(n){ var s=''; while (s.length < n) s += Math.random().toString(36).slice(2); return s.slice(0,n); }
+  var pid = get(ls,'arcade_pid');
+  if (!pid || !/^[a-z0-9]{8,32}$/.test(pid)) { pid = rid(16); put(ls,'arcade_pid',pid); }
+  var today = Math.floor((Date.now() - new Date().getTimezoneOffset()*60000) / 86400000);
+  var fd = +get(ls,'arcade_fd'); if (!fd) { fd = today; put(ls,'arcade_fd', String(fd)); }
+  var seg = location.pathname.split('/').filter(Boolean)[0] || 'home';
+  var page = /^[a-z0-9-]{2,30}$/.test(seg) && seg !== 'index.html' ? seg : 'home';
+  function source(){
+    var q = location.search.match(/[?&](?:utm_source|ref|src)=([^&#]+)/i);
+    if (q) { try { return decodeURIComponent(q[1]); } catch(e){ return q[1]; } }
+    try {
+      var h = new URL(document.referrer).hostname.replace(/^(www|m|l|lm)\./,'');
+      return h && h !== location.hostname.replace(/^www\./,'') ? h : '';
+    } catch(e){ return ''; }
+  }
+  var v = null; try { v = JSON.parse(get(ss,'arcade_visit') || 'null'); } catch(e){}
+  if (!v || !v.id || Date.now() - (v.last||0) > 30*60000) v = {id: rid(10), seq: 0, src: source()};
+  else v.seq++;
+  v.last = Date.now(); put(ss,'arcade_visit', JSON.stringify(v));
+  var coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
+  var dev = !coarse ? 'd' : Math.min(screen.width, screen.height) < 600 ? 'm' : 't';
+  var src = String(v.src||'').toLowerCase().replace(/[^a-z0-9.-]/g,'').slice(0,60);
+  var rec = {sid: rid(10), pid: pid, vid: v.id, seq: v.seq, page: page, start: Math.floor(Date.now()/60000), sec: 0, int: 0, dev: dev, fd: fd, src: src};
+  var ms = 0, tick = Date.now(), sent = -1, sentInt = 0, n = 0;
+  function count(){ var t = Date.now(); if (!document.hidden) ms += Math.min(t - tick, 5000); tick = t; rec.sec = Math.floor(ms/1000); }
+  function send(beacon){
+    count();
+    if (rec.sec === sent && rec.int === sentInt) return;
+    sent = rec.sec; sentInt = rec.int;
+    try { var v2 = JSON.parse(get(ss,'arcade_visit')); if (v2 && v2.id === v.id) { v2.last = Date.now(); put(ss,'arcade_visit', JSON.stringify(v2)); } } catch(e){}
+    var body = JSON.stringify(rec);
+    try {
+      if (beacon && navigator.sendBeacon && navigator.sendBeacon('/api/track', new Blob([body], {type:'application/json'}))) return;
+      fetch('/api/track', {method:'POST', headers:{'content-type':'application/json'}, body: body, keepalive: true}).catch(function(){});
+    } catch(e){}
+  }
+  setInterval(count, 1000);
+  function loop(){ n++; if (!document.hidden) send(false); setTimeout(loop, n < 2 ? 15000 : n < 3 ? 30000 : 60000); }
+  function touched(){ if (rec.int) return; rec.int = 1; send(false); }
+  ['keydown','pointerdown','touchstart','mousedown','wheel'].forEach(function(e){ window.addEventListener(e, touched, {capture:true, passive:true}); });
+  window.addEventListener('gamepadconnected', touched);
+  document.addEventListener('visibilitychange', function(){ if (document.hidden) send(true); else { count(); } });
+  window.addEventListener('pagehide', function(){ send(true); });
+  send(false); setTimeout(loop, 15000);
+})();
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>THE MONK FALLS</title>
 <style>html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#000;touch-action:none;
