@@ -83,7 +83,7 @@
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The Arcade</title>
-<meta name="description" content="24 free browser games. No downloads, no sign-up. Click and play.">
+<meta name="description" content="48 free browser games. No downloads and no ads. Click and play.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Chakra+Petch:wght@400;600;700&display=swap">
 <style>
@@ -143,21 +143,31 @@ footer{color:var(--dim);font-size:14px;padding:40px 0 30px;text-align:center}
 .live[hidden]{display:none}
 @keyframes pulse{0%{box-shadow:0 0 0 0 #7bf1a899}70%{box-shadow:0 0 0 8px #7bf1a800}100%{box-shadow:0 0 0 0 #7bf1a800}}
 @media (prefers-reduced-motion:reduce){.live .dot{animation:none}}
+.top{display:flex;flex-wrap:wrap-reverse;align-items:center;justify-content:space-between;gap:10px;margin:0 0 18px}
+.top .live{margin:0}
+.acct{display:flex;gap:8px;margin-left:auto;align-items:center}
+.ctl.onl{color:var(--cool);border-color:var(--cool)}
+#onlineSec[hidden]{display:none}
 @media (max-width:560px){.grid{grid-template-columns:1fr 1fr;gap:12px}.desc{display:none}.title{font-size:15px}.body{padding:9px 10px 11px}.genre{font-size:11px}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <div class="live" id="live" hidden aria-live="polite"><span class="dot" aria-hidden="true"></span><span><b id="liveNow">0</b> playing now</span><span class="sep" aria-hidden="true"></span><span><b id="liveVisits">0</b> plays in the last 24h</span><span class="sep" aria-hidden="true"></span><span><b id="liveDay">0</b> different players</span></div>
+    <div class="top"><div id="arcade-account" class="acct"></div>
+    <div class="live" id="live" hidden aria-live="polite"><span class="dot" aria-hidden="true"></span><span><b id="liveNow">0</b> playing now</span><span class="sep" aria-hidden="true"></span><span><b id="liveVisits">0</b> plays in the last 24h</span><span class="sep" aria-hidden="true"></span><span><b id="liveDay">0</b> different players</span></div></div>
     <h1>The Arcade</h1>
-    <p class="tag">24 free games that run right in your browser. Pick one and play. Your progress saves on this device. Press Esc in any game to pause or leave.</p>
+    <p class="tag">48 free games that run right in your browser. Pick one and play. Your progress saves on this device. Press Esc in any game to pause or leave.</p>
     <p class="soon">More games coming soon!</p>
   </header>
   <div class="bar">
     <input class="search" id="q" type="search" placeholder="Search games" aria-label="Search games">
     <div class="chips" id="chips"></div>
   </div>
+  <section id="onlineSec">
+    <h2>Online games <small>play against people</small></h2>
+    <div class="grid" id="online"></div>
+  </section>
   <section id="recentSec" hidden>
     <h2>Keep playing</h2>
     <div class="grid" id="recent"></div>
@@ -168,14 +178,38 @@ footer{color:var(--dim);font-size:14px;padding:40px 0 30px;text-align:center}
     <p class="empty" id="empty" hidden>No games match that search.</p>
   </section>
   <div class="soon-end"><p class="soon-big">More games coming soon!</p><p class="soon-sub">New games are on the way. Check back soon.</p></div>
-  <footer>Works best with a keyboard on a computer. Many games also have touch controls, and the Controller games work with a gamepad.</footer>
+  <footer>Works best with a keyboard on a computer. Many games also have touch controls, and the Controller games work with a gamepad. Accounts are optional, and there is no chat: friends can only send each other emojis, stickers and gifts.</footer>
 </div>
 <script>
 const GAMES=[
-  {id:'forest-blade',t:'Forest Blade',g:'Adventure',d:'Pixel-art sword adventure. Help the old wizard drive the demons out of the forest.',n:1,c:1},
-  {id:'skyrift-brawl',t:'Skyrift Brawl',g:'Fighting',d:'20 fighters on 20 floating arenas. Knock rivals off the edge, solo, with a friend or online.',n:1,c:1},
-  {id:'nova-sentinel',t:'Nova Sentinel',g:'Shooter',d:'Hold the line against the invasion. Grab stars for multi-shot and beat both bosses.',n:1},
-  {id:'getaway-grid',t:'Getaway Grid',g:'Driving',d:'Endless city, endless sirens. Steal cars, bank cash and stay out of the cuffs.',n:1},
+  {id:'stickman-strike',t:'Stickman Strike',g:'Shooter',d:"3D stickman team shooter with 12 maps and 14 guns. Battle bots now, online play is on the way.",n:1,o:1},
+  {id:'bristle-rush',t:'Bristle Rush',g:'Platformer',d:"Run, loop and leap as Bristle the hedgehog through 6 worlds and 24 levels, then beat Baron Klank's machines.",n:1,c:1},
+  {id:'skyrun-1500',t:'Skyrun 1500',g:'Platformer',d:"One endless climb: 1500 levels across 30 worlds, each starting where the last one ends.",n:1},
+  {id:'wasp-attack',t:'Wasp Attack',g:'Action',d:"Swat the wasps before they get to the honey jar. Survive 10 waves, then beat the Queen Wasp.",n:1},
+  {id:'rockslide',t:'Rockslide',g:'Action',d:"You are the boulder. Thunder down the canyon and flatten goblin forts for combo points.",n:1},
+  {id:'liftline',t:'Liftline',g:'Action',d:"Storm-surge rescue chopper. Swing survivors off sinking rooftops on your winch line.",n:1},
+  {id:'blastjack',t:'Blastjack',g:'Shooter',d:"Scrapyard mech brawl. Your cannon does knockback, so slam robots into walls, barrels and the crusher pit.",n:1},
+  {id:'swingwreck',t:'Swingwreck',g:'Action',d:"Run the wrecking crane. Swing the ball to flatten condemned towers before the clock runs out, and spare the houses.",n:1},
+  {id:'hoverhaul',t:'Hoverhaul',g:'Driving',d:"Hover-truck deliveries across the mesas. Hit the ramps, beat the clock and keep the crates on the bed.",n:1},
+  {id:'thrustline',t:'Thrustline',g:'Action',d:"The mine is caving in behind you. Burn your jetpack through the tunnels, grab fuel and do not stop.",n:1},
+  {id:'puckstorm',t:'Puckstorm',g:'Sports',d:"Neon rooftop air hockey against a ladder of rival bots, with power-ups that split the puck, freeze your rival or set the puck on fire.",n:1},
+  {id:'snowfort',t:'Snowfort',g:'Shooter',d:"Hold your snow fort against the whole street. Pop up, aim, throw, duck, and knock their walls flat.",n:1},
+  {id:'magmarise',t:'Magmarise',g:'Platformer',d:"The volcano is waking up. Jump, double-jump and bounce up the shaft before the lava catches you.",n:1},
+  {id:'broadside',t:'Broadside',g:'Action',d:"Captain a cannon ship on rolling seas. Line up your broadside, rake the pirate fleet and sink them before they sink you.",n:1},
+  {id:'hivewing',t:'Hivewing',g:'Shooter',d:"Fly a gun-toting bee over a giant garden and shoot down the wasp raids before they rip the hive apart.",n:1},
+  {id:'railgunner',t:'Railgunner',g:'Shooter',d:"Ride shotgun on a desert freight train. Gun down raiders and drones, and blast the barricades off the tracks.",n:1},
+  {id:'megastomp',t:'Megastomp',g:'Action',d:"You are the giant lizard. Smash a toy-block city flat before the clock runs out, while tanks and choppers try to stop you.",n:1},
+  {id:'grindline',t:'Grindline',g:'Sports',d:"Two-minute skatepark sessions. Ollie, spin, flip and grind rails to chain the biggest combo you can, then stick the landing.",n:1},
+  {id:'siegeshot',t:'Siegeshot',g:'Puzzle',d:"Wheel up the catapult and bring the castle down. Stones, bombs and splitter shot against towers, walls and well-armoured knights.",n:1},
+  {id:'gearhook',t:'Gearhook',g:'Platformer',d:"Swing a little robot through a clockwork city on a grappling hook. Let go at the top of the arc and fly.",n:1},
+  {id:'lantern-hold',t:'Lantern Hold',g:'Action',d:"Keep the beacon burning until dawn. Swing your lantern at the shadows and fetch oil from the dark woods.",n:1},
+  {id:'rockbreaker',t:'Rockbreaker',g:'Shooter',d:"Crack asteroids with your mining laser, catch the glowing ore in a tractor beam and fling it into the refinery before the shift ends.",n:1},
+  {id:'blast-golf',t:'Blast Golf',g:'Sports',d:"Nine holes of mini golf where every shot carries a charge. Blast your ball over gaps, through walls and past windmills.",n:1},
+  {id:'topple-rush',t:'Topple Rush',g:'Puzzle',d:"The domino chain is already falling. Race ahead of the wave and drop dominoes into the gaps before it stalls.",n:1},
+  {id:'forest-blade',t:'Forest Blade',g:'Adventure',d:'Pixel-art sword adventure. Help the old wizard drive the demons out of the forest.',c:1},
+  {id:'skyrift-brawl',t:'Skyrift Brawl',g:'Fighting',d:'20 fighters on 20 floating arenas. Knock rivals off the edge, solo, with a friend or online.',c:1,o:1},
+  {id:'nova-sentinel',t:'Nova Sentinel',g:'Shooter',d:'Hold the line against the invasion. Grab stars for multi-shot and beat both bosses.'},
+  {id:'getaway-grid',t:'Getaway Grid',g:'Driving',d:'Endless city, endless sirens. Steal cars, bank cash and stay out of the cuffs.'},
   {id:'torque-crush',t:'Torque Crush',g:'Driving',d:'Monster truck on bouncy suspension. Crush robots and land flips for nitro.'},
   {id:'ragbolt-arena',t:'Ragbolt Arena',g:'Fighting',d:'Floppy ragdoll brawling on a floating platform in a lightning storm.'},
   {id:'hopplite',t:'Hopplite',g:'Platformer',d:'A knight on a pogo stick that never stops bouncing. Lean to steer and stomp foes.'},
@@ -200,16 +234,17 @@ const GAMES=[
 const $=id=>document.getElementById(id);
 const CTL='Controller games';
 const NEW='New games';
-const genres=['All',NEW,CTL,...[...new Set(GAMES.map(x=>x.g))].sort()];
+const ONL='Online games';
+const genres=['All',NEW,ONL,CTL,...[...new Set(GAMES.map(x=>x.g))].sort()];
 let genre='All';
 function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}}
 function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 function card(x){return `<a class="card" href="./${x.id}/" data-id="${x.id}">
-  <div class="thumb"><img src="thumbs/${x.id}.jpg" alt="" loading="lazy" width="640" height="360">${x.n?'<span class="badge">NEW</span>':''}${x.c?'<span class="ctl">CONTROLLER</span>':''}<div class="play"><span>PLAY</span></div></div>
+  <div class="thumb"><img src="thumbs/${x.id}.jpg" alt="" loading="lazy" width="640" height="360">${x.n?'<span class="badge">NEW</span>':''}${x.o?'<span class="ctl onl">ONLINE</span>':x.c?'<span class="ctl">CONTROLLER</span>':''}<div class="play"><span>PLAY</span></div></div>
   <div class="body"><div class="genre">${esc(x.g)}</div><p class="title">${esc(x.t)}</p><p class="desc">${esc(x.d)}</p></div></a>`;}
 function render(){
   const q=$('q').value.trim().toLowerCase();
-  const list=GAMES.filter(x=>(genre==='All'||x.g===genre||(genre===CTL&&x.c)||(genre===NEW&&x.n))&&(!q||(x.t+' '+x.g+' '+x.d).toLowerCase().includes(q)));
+  const list=GAMES.filter(x=>(genre==='All'||x.g===genre||(genre===CTL&&x.c)||(genre===NEW&&x.n)||(genre===ONL&&x.o))&&(!q||(x.t+' '+x.g+' '+x.d).toLowerCase().includes(q)));
   $('grid').innerHTML=list.map(card).join('');
   $('empty').hidden=list.length>0;
   $('allHead').innerHTML=(genre==='All'?'All games':esc(genre))+` <small>${list.length}</small>`;
@@ -217,8 +252,10 @@ function render(){
   rec=rec.map(id=>GAMES.find(x=>x.id===id)).filter(Boolean).slice(0,4);
   $('recentSec').hidden=!rec.length||!!q||genre!=='All';
   $('recent').innerHTML=rec.map(card).join('');
+  $('onlineSec').hidden=!!q||genre!=='All';
+  $('online').innerHTML=GAMES.filter(x=>x.o).map(card).join('');
 }
-$('chips').innerHTML=genres.map(g=>`<button class="chip" aria-pressed="${g==='All'}" data-g="${g}">${g===CTL?'🎮 '+g:g===NEW?'✨ '+g:g}</button>`).join('');
+$('chips').innerHTML=genres.map(g=>`<button class="chip" aria-pressed="${g==='All'}" data-g="${g}">${g===CTL?'🎮 '+g:g===NEW?'✨ '+g:g===ONL?'🌐 '+g:g}</button>`).join('');
 $('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;genre=b.dataset.g;
   document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b));render();});
 $('q').addEventListener('input',render);
@@ -236,5 +273,6 @@ render();
   show(window.__arcadePresence);
 })();
 </script>
+<script src="/social/social.js" data-mode="home" defer></script>
 </body>
 </html>
