@@ -4658,9 +4658,27 @@ void main() {
     const list = SONGS.map((s, i) => `<div class="card" id="sg${i}" style="width:160px;min-height:100px;${i >= unlocked ? 'opacity:.35' : ''};border-color:${s.col}"><b style="color:${s.col}">${i + 1}. ${s.n}</b><span>${s.bpm} BPM</span><span>${i >= unlocked ? '🔒 Clear previous' : best[i] ? 'Best: ' + best[i].grade + ' · ' + best[i].score : 'New'}</span></div>`).join('');
     E.ui(`<h1>PULSE WARDEN</h1><div class="tag">Shapes ride the beat toward your beacon. Strike them on the pulse.</div>
       <div class="row" style="max-width:900px">${list}</div>
-      <p class="hint">Strike: Arrow keys / WASD, or click/tap the side the shape comes from · Red bombs: SHIELD (Space)<br>Armored shapes bounce back once — hit them again on the next beat. Headphones recommended.</p>`);
+      <p class="hint">Pick a song: click or tap it, or use the arrow keys and Enter<br>Strike: Arrow keys / WASD, or click/tap the side the shape comes from · Red bombs: SHIELD (Space)<br>Armored shapes bounce back once — hit them again on the next beat. Headphones recommended.</p>`);
     SONGS.forEach((s, i) => { if (i < unlocked) E.on('sg' + i, () => startSong(i)); });
+    SONGS.forEach((s, i) => { const c = document.getElementById('sg' + i); if (!c) return; c.style.cursor = i < unlocked ? 'pointer' : 'default'; c.setAttribute('role', 'button'); c.tabIndex = i < unlocked ? 0 : -1; c.addEventListener('mouseenter', () => { if (i < unlocked) pwPick(i); }); });
+    pwPick(Math.min(pwSel || 0, unlocked - 1));
   };
+
+  let pwSel = 0;
+  function pwPick(i) {
+    pwSel = i;
+    SONGS.forEach((s, k) => { const c = document.getElementById('sg' + k); if (c) { c.style.outline = k === i ? '3px solid ' + s.col : 'none'; c.style.outlineOffset = '3px'; c.style.transform = k === i ? 'scale(1.05)' : ''; } });
+    const c = document.getElementById('sg' + i); if (c && document.activeElement !== c) c.focus({ preventScroll: true });
+  }
+  addEventListener('keydown', (e) => {
+    if (!document.getElementById('sg0')) return;
+    const k = e.key;
+    if (k === 'ArrowRight' || k === 'ArrowDown' || k === 'd' || k === 's') { pwPick((pwSel + 1) % unlocked); }
+    else if (k === 'ArrowLeft' || k === 'ArrowUp' || k === 'a' || k === 'w') { pwPick((pwSel - 1 + unlocked) % unlocked); }
+    else if (k === 'Enter' || k === ' ') { startSong(pwSel); }
+    else return;
+    e.preventDefault(); e.stopImmediatePropagation();
+  }, true);
 
   function chart(s, idx) {
     rng = seeded(1234 + idx * 777);
